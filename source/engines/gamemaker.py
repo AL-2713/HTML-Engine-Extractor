@@ -30,6 +30,10 @@ class gamemaker(engineObj):
         if "manifestFiles()" in str(parsedHtml) and "GM_pause" in str(parsedHtml):
             return True
         
+        for x in parsedHtml.findAll("div"):
+            if x['id'] == "gm4html5_div_id":
+                return True
+        
         return False
     
     
