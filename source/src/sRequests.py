@@ -60,8 +60,11 @@ class s_requests:
             return None
     
     # Check if a file exists on the server
-    def fileExists(self, _fileUrl):
-        return requests.head(_fileUrl, verify=False).status_code == 200
+    def fileExists(self, _fileUrl, _params = {}):
+        if _params == {} and self.headers:
+            _params = self.headers
+        
+        return requests.head(_fileUrl, verify=False, headers=_params).status_code == 200
     
     
     def setHeaders(self, _headers):
