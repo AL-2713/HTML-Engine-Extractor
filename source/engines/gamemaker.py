@@ -6,6 +6,7 @@ from engines import engineObj
 # Example: http://html-classic.itch.zone/html/14797852/index.html
 # Example 2: https://html-classic.itch.zone/html/6086484/index.html
 # Example 3 (Alternative format): https://html-classic.itch.zone/html/19191432/index.html
+# Example 4: https://torahgames.org/games/kriah-katchem/
 
 
 # External files are all referenced in the games main javascript file (they all have unique names based on the game title)
@@ -13,6 +14,7 @@ from engines import engineObj
 # Sounds are referenced without their file extension (this is always .ogg), and image sheets are in a single array with their file extensions (always .png)
 # Particle images are not referenced in the javascript object, instead loaded via a function looping through all the possible file names (IDR_GIF_[1-15].png)
 # Some games also have external js files referenced near the start of the js object
+# Some games (like example 4) don't reference the file extension for sound assets. Instead these sound files are determined by having the "volume" property
 
 # Other games like example 3 Store their data in dat / wasm / unx files, and are referenced in a manifestFiles() function
 
@@ -64,14 +66,28 @@ class gamemaker(engineObj):
             for img in images:
                 gamemaker.addUrl(fileDir + img + ".png")
             
+            
             # Sounds / JS files
-            for soundString in re.findall('"(.*?)"', mainJsJson.split("audiogroup_default")[0]):
-                if soundString != "":
-                    
-                    if ".js" not in soundString:
-                        soundString += ".ogg"
-                    
-                    gamemaker.addUrl(fileDir + soundString)
+            soundStrings = re.findall('".*?"|volume:.', mainJsJson.split("audiogroup_default")[0])
+            si = 0
+            soundFiles = [".mp3", ".wav", ".ogg", "volume:1", "volume:0"]
+                        
+            while si < len(soundStrings):
+                sEntry = soundStrings[si].strip('"')
+                
+                if si + 1 < len(soundStrings) and soundStrings[si + 1] in soundFiles:
+                    gamemaker.addUrl(fileDir + sEntry + ".ogg")
+                
+                if ".js" in soundStrings[si]:
+                    gamemaker.addUrl(fileDir + sEntry)
+
+                si += 1
+            
+            # .ini files
+            for string in re.findall('"(.*?)"', mainJsContent):
+                if string[-4:] == ".ini" and string != ".ini":
+                    gamemaker.addUrl(fileDir + string)
+            
             
             # Particles
             if gamemaker.req.fileExists(gamemaker.urlBase + fileDir + "particles/IDR_GIF1.png"):
