@@ -69,17 +69,26 @@ class engineObj:
     def addUrl(_assetUrl):
         fileUrl = _assetUrl
         
-        if "?" in fileUrl:
-            fileUrl = fileUrl.split("?")[0]
         
         if fileUrl[:2] == "//":
             fileUrl = "http:" + fileUrl
         
+        
+        # Files that start with "/" are located at the root of the domain
+        if fileUrl[:1] == "/":
+            fileUrl = "/".join(engineObj.urlBase.split("/", 3)[:3]) + fileUrl
+
+
         if "://" not in fileUrl:
             fileUrl = engineObj.urlBase + _assetUrl
+            
+        # Trim url params
+        if "?" in fileUrl:
+            fileUrl = fileUrl.split("?")[0]
         
         
         fileUrl = quote(fileUrl, engineObj.urlSafeChars)
+
         
         if fileUrl in engineObj.assetArray:
             return
